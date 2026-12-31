@@ -2,18 +2,22 @@
 {
 const { TOOLS, GROUPS, REFS, run, defaults, colsOf, outsOf, exampleRows } = Tools;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const { esc, ic, btn, href, list: listHTML, tool: toolHTML } = View;
 const KEY = 'evidence-bench-1', framed = (() => { try { return self !== top || origin === 'null'; } catch { return true; } })();
-const ICONS = { add: '<path d="M12 5v14M5 12h14"/>', undo: '<path d="M8.500 5 4 9.500 8.500 14"/><path d="M4 9.500h10a5.500 5.500 0 0 1 0 11h-3"/>', clear: '<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 12.500h9l1-12.500"/>', ex: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/>', down: '<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>', del: '<path d="m7 7 10 10M17 7 7 17"/>', go: '<path d="M5 12h14M13 6l6 6-6 6"/>', back: '<path d="M19 12H5M11 6l-6 6 6 6"/>' };
-const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
-const btn = (a, icon, label, cls = '') => `<button type="button"${cls ? ` class="${cls}"` : ''} data-a="${a}">${ic(icon)}${label}</button>`;
+const pane = $('#tool'), page = TOOLS.find(x => x.id === document.body.dataset.tool);
 let state = { sheets: {}, dp: 4 }, cur = null, sel = 0, last = null, undo = {}, before = null;
 
 /* ---------- saving ---------- */
 const load = d => { if (d && typeof d === 'object' && d.sheets) state = { ...state, ...d }; };
 try { load(JSON.parse(localStorage.getItem(KEY))); } catch {}
-let timer;
-function save() { clearTimeout(timer); timer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }, 200); try { window.claude?.hot?.snapshot(() => state); } catch {} }
+let timer, pending = false;
+// Each tool has its own page, so only this page's sheet is written back: another tab may have changed the others.
+function write() {
+  pending = false; clearTimeout(timer);
+  try { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch {} const sheets = cur && d && typeof d === 'object' && d.sheets && typeof d.sheets === 'object' ? { ...d.sheets, [cur.id]: state.sheets[cur.id] } : state.sheets; localStorage.setItem(KEY, JSON.stringify({ ...state, sheets })); } catch {}
+}
+function save() { clearTimeout(timer); pending = true; timer = setTimeout(write, 200); try { window.claude?.hot?.snapshot(() => state); } catch {} }
+addEventListener('pagehide', () => { if (pending) write(); });
 const exOpts = t => ({ ...defaults(t), ...(t.exOpts || {}) });
 function sheet(t) {
   const s = state.sheets[t.id];
@@ -54,23 +58,18 @@ function list() {
   const words = $('#q').value.toLowerCase().replace(/[^a-z0-9’' .-]/g, ' ').split(/\s+/).filter(w => w && !['i', 'have', 'to', 'and', 'the', 'a', 'of', 'from', 'with', 'convert'].includes(w));
   const hit = t => { const h = [t.name, t.blurb, t.kw, GROUPS.find(g => g[0] === t.group)[1], t.cols.map(c => c.label).join(' ')].join(' ').toLowerCase(); return words.every(w => h.includes(w) || (SYN[w] && h.includes(SYN[w]))); };
   const f = TOOLS.filter(hit);
-  $('#list').innerHTML = f.length ? GROUPS.map(([k, n]) => { const l = f.filter(t => t.group === k); return l.length ? `<div class="grp"><h3>${esc(n)}</h3><ul>${l.map(t => `<li><a href="#${t.id}"><span><strong>${esc(t.name)}</strong>${esc(t.blurb)}</span>${ic('go')}</a></li>`).join('')}</ul></div>` : ''; }).join('') : '<p class="none">No tool matches those words. Try fewer words, such as “SD” or “ratio”.</p>';
+  $('#list').innerHTML = listHTML(f);
   $('#count').textContent = f.length === TOOLS.length ? `Showing all ${f.length} tools` : `Showing ${f.length} of ${TOOLS.length} tools`;
   $$('#chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.q === $('#q').value.trim().toLowerCase()));
 }
-$('#chips').innerHTML = [['Everything', ''], ['Median and IQR', 'median quartiles'], ['Standard error', 'standard error'], ['Confidence interval', 'ci'], ['P value', 'p value'], ['Events and totals', 'events'], ['Odds or hazard ratio', 'ratio'], ['Several arms', 'arms'], ['Sensitivity and specificity', 'sensitivity specificity']].map(([l, q]) => `<button type="button" data-q="${q}">${l}</button>`).join('');
+if ($('#chips')) $('#chips').innerHTML = [['Everything', ''], ['Median and IQR', 'median quartiles'], ['Standard error', 'standard error'], ['Confidence interval', 'ci'], ['P value', 'p value'], ['Events and totals', 'events'], ['Odds or hazard ratio', 'ratio'], ['Several arms', 'arms'], ['Sensitivity and specificity', 'sensitivity specificity']].map(([l, q]) => `<button type="button" data-q="${q}">${l}</button>`).join('');
 
 /* ---------- tool page ---------- */
 const inline = t => !t.set && t.outs.length <= 9;
 function openTool(t) {
   cur = t; sel = 0; const s = sheet(t);
-  $('#tool').innerHTML = `<div class="band top"><div><a class="back" href="#tools">${ic('back')}All tools</a><h1>${esc(t.name)}</h1><p>${esc(t.blurb)}</p></div><div class="jump"><label for="jump">Switch to another tool</label><select id="jump">${GROUPS.map(([k, n]) => `<optgroup label="${esc(n)}">${TOOLS.filter(x => x.group === k).map(x => `<option value="${x.id}"${x === t ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select></div></div>
-  <div class="band work"><div class="card"><div class="opts" id="opts"></div><div class="scroll"><table class="sheet" id="sheet"></table></div>
-  <div class="bar"><div class="set">${btn('add', 'add', 'Add row', 'hot')}${btn('undo', 'undo', 'Undo')}${btn('clear', 'clear', 'Clear all')}${btn('ex', 'ex', 'Load example')}</div><div class="set out">${btn('copy', 'copy', 'Copy results', 'soft')}${framed ? '' : btn('csv', 'down', 'Download CSV', 'soft')}<label for="dp">Decimals <select id="dp">${[2, 3, 4, 6, 8].map(d => `<option${d === state.dp ? ' selected' : ''}>${d}</option>`).join('')}</select></label></div></div>
-  <p class="tip" id="tip"></p><ul id="msgs" aria-live="polite"></ul><div class="res" id="res"></div></div></div>
-  <div class="band how"><div><section><h2 id="stepsh">Worked steps</h2><ol id="steps" class="steps"></ol></section>${t.notes.length ? `<section><h2>Before you use it</h2><ul>${t.notes.map(m => `<li>${esc(m)}</li>`).join('')}</ul></section>` : ''}</div>
-  <div><section><h2>Method</h2><ul class="f">${t.method.map(m => `<li>${esc(m)}</li>`).join('')}</ul></section><section><h2>Sources</h2><ul class="r">${t.refs.map(k => `<li><a href="${REFS[k][1]}">${esc(REFS[k][0])}</a></li>`).join('')}</ul></section></div></div>`;
-  drawOpts(); drawSheet(); document.title = `${t.name} | Evidence Bench`; void s;
+  pane.innerHTML = toolHTML(t, { dp: state.dp, framed });
+  drawOpts(); drawSheet(); void s;
 }
 function drawOpts() {
   const s = sheet(cur);
@@ -181,31 +180,33 @@ const act = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (b) { act[b.dataset.a](b); save(); return; }
-  const c = e.target.closest('[data-q]'); if (c) { $('#q').value = c.dataset.q; list(); }
+  const c = e.target.closest('[data-q]'); if (c) { $('#q').value = c.dataset.q; list(); return; }
+  // Opened from a folder on disk, "./" shows the folder itself, so point home links at index.html.
+  const a = location.protocol === 'file:' && e.target.closest('a[href^="./"]'); if (a) a.setAttribute('href', 'index.html' + a.getAttribute('href').slice(1));
 });
-$('#tool').addEventListener('focusin', e => { before = cur && snap(); const tr = e.target.closest('#sheet tr[data-i]'); if (tr && +tr.dataset.i !== sel) { sel = +tr.dataset.i; steps(); } });
-$('#tool').addEventListener('input', e => {
+pane?.addEventListener('focusin', e => { before = cur && snap(); const tr = e.target.closest('#sheet tr[data-i]'); if (tr && +tr.dataset.i !== sel) { sel = +tr.dataset.i; steps(); } });
+pane?.addEventListener('input', e => {
   const s = sheet(cur), d = e.target.dataset;
   if (d.k) s.rows[+e.target.closest('tr').dataset.i][d.k] = e.target.value;
   else if (d.o && e.target.tagName === 'INPUT') s.opts[d.o] = e.target.value; else return;
   calc(); save();
 });
-$('#tool').addEventListener('change', e => {
+pane?.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'jump') { location.hash = t.value; return; }
+  if (t.id === 'jump') { const to = TOOLS.find(x => x.id === t.value); if (to) location.href = href(to); return; }
   if (t.id === 'dp') { state.dp = +t.value; calc(); save(); return; }
   if (before && before !== snap()) { push(before); before = snap(); }
   if (t.dataset.o && t.tagName === 'SELECT') { push(); sheet(cur).opts[t.dataset.o] = t.value; drawOpts(); drawSheet(); $('#opt-' + t.dataset.o)?.focus(); save(); }
   $('[data-a=undo]').disabled = !(undo[cur.id] || []).length;
 });
-$('#tool').addEventListener('keydown', e => {
+pane?.addEventListener('keydown', e => {
   const d = e.target.dataset; if (e.key !== 'Enter' || !d.k || e.target.tagName === 'TEXTAREA') return;
   e.preventDefault(); const i = +e.target.closest('tr').dataset.i + 1;
   e.target.dispatchEvent(new Event('change', { bubbles: true }));
   if (i >= sheet(cur).rows.length) { act.add(); save(); }
   $(`#c-${i}-${d.k}`)?.focus();
 });
-$('#tool').addEventListener('paste', e => {
+pane?.addEventListener('paste', e => {
   const k = e.target.dataset?.k; if (!k) return;
   const txt = (e.clipboardData?.getData('text') || '').replace(/\r\n?/g, '\n').replace(/\n+$/, ''), s = sheet(cur), cols = colsOf(cur, s.opts), c0 = cols.findIndex(c => c.k === k);
   if (cols[c0].type === 'list' ? !txt.includes('\t') : !/[\t\n]/.test(txt)) return;
@@ -219,17 +220,15 @@ $('#tool').addEventListener('paste', e => {
   const over = Math.max(...g.map(r => r.length)) - (cols.length - c0);
   toast(over > 0 ? `Pasted ${g.length} rows. ${over} extra column${over > 1 ? 's were' : ' was'} ignored.` : `Pasted ${g.length} row${g.length > 1 ? 's' : ''}.`);
 });
-$('#q').addEventListener('input', list);
+$('#q')?.addEventListener('input', list);
 
-/* ---------- routing ---------- */
-const HOME = document.title;
+/* ---------- routing: each tool has its own page; the home page only scrolls ---------- */
 function route(first) {
   const h = location.hash.slice(1), t = TOOLS.find(x => x.id === h);
-  $('#home').hidden = !!t; $('#tool').hidden = !t;
-  if (t) { openTool(t); scrollTo(0, 0); if (first !== true) $('#main').focus({ preventScroll: true }); }
-  else { cur = null; $('#tool').innerHTML = ''; document.title = HOME; const el = h && h !== 'home' && h !== 'main' && document.getElementById(h); if (el) el.scrollIntoView(); else if (first !== true) scrollTo(0, 0); }
+  if (t) { location.replace(href(t)); return; } // older links such as #or-rr
+  const el = h && h !== 'home' && h !== 'main' && document.getElementById(h); if (el) el.scrollIntoView(); else if (first !== true) scrollTo(0, 0);
 }
-addEventListener('hashchange', route);
-const start = d => { load(d); hero(); list(); route(true); };
+if (!page) addEventListener('hashchange', route);
+const start = d => { load(d); if (page) openTool(page); else { hero(); list(); route(true); } };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 }

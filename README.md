@@ -6,7 +6,9 @@
 
 | File | Purpose |
 |---|---|
-| `index.html`, `style.css`, `app.js` | Page, look and interface |
+| `index.html`, `style.css`, `app.js` | Home page, look and interface |
+| `view.js` | Page markup shared by the site and the page builder |
+| `median-iqr.html`, `or-rr.html`, … | One page per tool, built by `tests/pages.js` |
 | `engine.js` | Distribution functions and inverse-variance meta-analysis |
 | `tools.js` | The 34 tools: inputs, checks, formulas, notes, sources |
 | `sitemap.xml`, `og-image.png` | For search engines and link previews |
@@ -21,7 +23,7 @@
 
 Compares every tool with 2,240 reference cases made by an independent 40-digit program (`tests/oracle.py`), with published worked examples, and with simulated raw data; also checks that invalid input is refused. Run it after any change to `engine.js` or `tools.js`.
 
-After changing `tools.js`, also run `node tests/home-list.js --write`. It refreshes the tool list and structured data in `index.html` that search engines read before scripts run. To rebuild the reference cases (needs `pip install mpmath`):
+After changing `tools.js`, `view.js` or `index.html`, also run `node tests/pages.js --write`. It rebuilds the 34 tool pages, the tool list in `index.html` and `sitemap.xml`, which search engines read before scripts run. Without `--write` it only checks that they are up to date. To rebuild the reference cases (needs `pip install mpmath`):
 
     python tests/oracle.py 0 4 tests/ref0.json    # then 1, 2 and 3
 
