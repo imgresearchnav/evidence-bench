@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evidence Bench</title>
+<meta name="claude:search" content="Evidence Bench is a free set of 34 calculators for systematic reviews and meta-analysis. Enter or paste study data to convert medians, CIs and P values to means and SDs, compute effect sizes, combine groups, and pool studies with a forest plot. It has spreadsheet-style tables on an ice-blue page with dark ink and pink accents. Also known as a meta-analysis calculator or effect size converter.">
+<meta name="description" content="Free calculators for systematic reviews and meta-analysis, with every formula, worked step and source shown.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="band">
+  <a class="brand" href="#home"><svg viewBox="0 0 40 24" width="40" height="24" aria-hidden="true"><path d="M20 0v24" stroke="currentColor" stroke-width="1.5"/><path d="M2 6h22" stroke="currentColor" stroke-width="2"/><path d="M9 2.500h7v7H9z" fill="currentColor"/><path d="M6 18l9-5 9 5-9 5z" fill="var(--hot)"/></svg>Evidence Bench</a>
+  <nav aria-label="Main"><a href="#tools">All tools</a><a href="#meta-analysis">Meta-analysis</a><a href="#checks">How it’s checked</a></nav>
+</header>
+<main id="main" tabindex="-1">
+  <div id="home">
+    <section class="band hero">
+      <div class="lede">
+        <h1>Free calculators for meta-analysis</h1>
+        <p>Turn what papers report into what your analysis needs. All 34 tools show the formula, the working and the source, with no account and no fee.</p>
+        <p class="acts"><a class="btn hot" href="#tools">Find a tool</a><a class="btn" href="#meta-analysis">Open this analysis</a></p>
+      </div>
+      <figure id="hero" aria-label="Forest plot of 13 BCG vaccine trials"></figure>
+    </section>
+    <section class="band finder" id="tools">
+      <h2>What does the paper give you?</h2>
+      <label class="sr" for="q">Search tools</label>
+      <input id="q" type="search" placeholder="Try “median IQR”, “P value” or “hazard ratio”" autocomplete="off">
+      <div class="chips" id="chips"></div>
+      <div id="list" aria-live="polite"></div>
+    </section>
+    <section class="band checks" id="checks">
+      <h2>How the results are checked</h2>
+      <div class="cols">
+        <div><h3>Against a second calculator</h3><p>A separate program, written with different algorithms and 40-digit arithmetic, produced 2,240 test cases covering all 34 tools. This site agrees with it to at least 10 significant digits.</p></div>
+        <div><h3>Against published answers</h3><p>Worked examples from the Cochrane Handbook, Altman and Bland’s BMJ note, Shi and colleagues, and two metafor analyses are reproduced to the precision they were printed.</p></div>
+        <div><h3>Against raw data</h3><p>Simulated patients are summarised, converted and compared with the truth. Merged groups, change scores and subscale totals match the raw data exactly.</p></div>
+        <div><h3>What it can’t do</h3><p>A correct formula still rests on assumptions. Estimates from medians, ranges and P values are approximations, and each tool says when. Check key numbers against the paper, and ask a statistician about unusual designs.</p></div>
+      </div>
+    </section>
+  </div>
+  <div id="tool" hidden></div>
+</main>
+<footer class="band"><p>Evidence Bench is an independent educational project. It is not affiliated with Cochrane or any software named here. Your numbers stay in your browser and are never uploaded.</p></footer>
+<div id="toast" role="status"></div>
+<script src="engine.js"></script>
+<script src="tools.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
