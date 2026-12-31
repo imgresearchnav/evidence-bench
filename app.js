@@ -146,7 +146,7 @@ function forest(m, o) {
   st.forEach((s, i) => { const y = y0 + i * rh + 6, z = 5 + 11 * Math.sqrt(s.w / top); g += T(0, y + 4.5, s.name) + bar(f(s.lo), f(s.hi), y) + `<rect x="${(x(f(s.est)) - z / 2).toFixed(1)}" y="${(y - z / 2).toFixed(1)}" width="${z.toFixed(1)}" height="${z.toFixed(1)}"/>` + T(xe, y + 4.5, ci(s), 'end') + T(wd - 4, y + 4.5, s.w.toFixed(1) + '%', 'end'); });
   if (nul !== null) g += line(x(nul), 34, x(nul), yA, 1);
   g += line(x(f(su.est)), 34, x(f(su.est)), yA, 1, 'stroke-dasharray="3 3"');
-  g += T(0, yS + 4.5, footer, 'start', 700) + `<path d="M${x(f(su.lo)).toFixed(1)} ${yS}L${x(f(su.est)).toFixed(1)} ${yS - 9}L${x(f(su.hi)).toFixed(1)} ${yS}L${x(f(su.est)).toFixed(1)} ${yS + 9}Z" fill="#eb1839"/>` + T(xe, yS + 4.5, ci(su), 'end', 700) + T(wd - 4, yS + 4.5, '100%', 'end', 700);
+  g += T(0, yS + 4.5, footer, 'start', 700) + `<path d="M${x(f(su.lo)).toFixed(1)} ${yS}L${x(f(su.est)).toFixed(1)} ${yS - 9}L${x(f(su.hi)).toFixed(1)} ${yS}L${x(f(su.est)).toFixed(1)} ${yS + 9}Z" fill="#c23a4c"/>` + T(xe, yS + 4.5, ci(su), 'end', 700) + T(wd - 4, yS + 4.5, '100%', 'end', 700);
   if (su.pi) g += T(0, yS + 24.500, 'Prediction interval') + bar(f(su.pi[0]), f(su.pi[1]), yS + 20, 3) + T(xe, yS + 24.500, `[${num(su.pi[0])}, ${num(su.pi[1])}]`, 'end');
   g += line(nw, yA, nw + pw, yA) + ticks.map(v => line(x(f(v)), yA, x(f(v)), yA + 5) + T(x(f(v)), yA + 19, String(v).replace('-', '−'), 'middle')).join('');
   if (nul !== null) g += T(x(nul) - 10, yA + 39, o.left ? '← ' + o.left : '', 'end') + T(x(nul) + 10, yA + 39, o.right ? o.right + ' →' : '');
