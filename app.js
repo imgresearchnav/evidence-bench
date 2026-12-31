@@ -70,7 +70,7 @@ function openTool(t) {
   <p class="tip" id="tip"></p><ul id="msgs" aria-live="polite"></ul><div class="res" id="res"></div></div></div>
   <div class="band how"><div><section><h2 id="stepsh">Worked steps</h2><ol id="steps" class="steps"></ol></section>${t.notes.length ? `<section><h2>Before you use it</h2><ul>${t.notes.map(m => `<li>${esc(m)}</li>`).join('')}</ul></section>` : ''}</div>
   <div><section><h2>Method</h2><ul class="f">${t.method.map(m => `<li>${esc(m)}</li>`).join('')}</ul></section><section><h2>Sources</h2><ul class="r">${t.refs.map(k => `<li><a href="${REFS[k][1]}">${esc(REFS[k][0])}</a></li>`).join('')}</ul></section></div></div>`;
-  drawOpts(); drawSheet(); document.title = 'Evidence Bench'; void s;
+  drawOpts(); drawSheet(); document.title = `${t.name} | Evidence Bench`; void s;
 }
 function drawOpts() {
   const s = sheet(cur);
@@ -222,11 +222,12 @@ $('#tool').addEventListener('paste', e => {
 $('#q').addEventListener('input', list);
 
 /* ---------- routing ---------- */
+const HOME = document.title;
 function route(first) {
   const h = location.hash.slice(1), t = TOOLS.find(x => x.id === h);
   $('#home').hidden = !!t; $('#tool').hidden = !t;
   if (t) { openTool(t); scrollTo(0, 0); if (first !== true) $('#main').focus({ preventScroll: true }); }
-  else { cur = null; $('#tool').innerHTML = ''; const el = h && h !== 'home' && h !== 'main' && document.getElementById(h); if (el) el.scrollIntoView(); else if (first !== true) scrollTo(0, 0); }
+  else { cur = null; $('#tool').innerHTML = ''; document.title = HOME; const el = h && h !== 'home' && h !== 'main' && document.getElementById(h); if (el) el.scrollIntoView(); else if (first !== true) scrollTo(0, 0); }
 }
 addEventListener('hashchange', route);
 const start = d => { load(d); hero(); list(); route(true); };
