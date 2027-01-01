@@ -68,6 +68,7 @@ select{appearance:none;padding-right:42px;cursor:pointer;text-overflow:ellipsis;
 .grp strong{display:block;font-size:16.500px;font-weight:600;color:var(--ink);margin-bottom:3px}.grp a .ic{color:var(--accent);transition:transform .15s}
 .grp a:hover{border-color:var(--accent)}.grp a:hover strong{color:var(--accent)}.grp a:hover .ic{transform:translateX(4px)}
 .checks{background:var(--night);color:#f4f1fb}
+.promo{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center;justify-content:space-between;border-top:1px solid var(--line)}.promo p{margin-top:14px;color:var(--soft);font-size:17px}.promo .btn{min-height:54px;padding-inline:26px}
 .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px;margin-top:40px}.cols p{margin-top:12px;color:#beb5d6;font-size:15.500px}
 
 /* footer, with the logo's pulse line */

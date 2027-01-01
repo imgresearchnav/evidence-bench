@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body data-tool="risk-ratio">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -33,7 +33,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="band">
   <a class="brand" href="./"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><span><strong>Evidence Bench</strong><small>by <svg class="word" role="img" aria-label="IMGResearchNav"><use href="#word"/></svg></small></span></a>
-  <nav aria-label="Main"><a href="./#tools">All tools</a><a href="meta-analysis.html">Meta-analysis</a><a href="./#checks">How it’s checked</a></nav>
+  <nav aria-label="Main"><a href="./#tools">All tools</a><a href="meta-analysis.html">Meta-analysis</a><a href="analysis.html">Review workspace</a><a href="./#checks">How it’s checked</a></nav>
 </header>
 <main id="main" tabindex="-1">
   <div id="tool"><div class="band top"><div><a class="back" href="./#tools"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All tools</a><h1>Risk ratio from counts</h1><p>With CI, z and P.</p></div><div class="jump"><label for="jump">Switch to another tool</label><select id="jump"><optgroup label="Find a missing mean or SD"><option value="median-iqr">Median and quartiles to mean and SD</option><option value="median-range">Median and range to mean and SD</option><option value="iqr-sd">Interquartile range to SD</option><option value="range-sd">Range to SD</option><option value="se-sd">Standard error to SD</option><option value="sd-se">SD to standard error</option><option value="ci-sd">Confidence interval to SD, one group</option><option value="ci-sd-two">CI of a mean difference to SD</option><option value="p-sd">P value to SD, two groups</option><option value="raw-data">Individual patient data to mean and SD</option><option value="lsm">Least-squares mean to mean and SD, unadjusted</option><option value="lsm-adjusted">Least-squares mean to mean and SD, adjusted</option></optgroup><optgroup label="Baseline, change and final scores"><option value="change-score">Change from baseline: mean and SD</option><option value="final-score">Baseline and change to final mean and SD</option><option value="correlation">SDs to correlation coefficient</option><option value="percent-change">Percentage change and absolute change</option></optgroup><optgroup label="Combine groups or measurements"><option value="combine-groups">Combine independent groups</option><option value="combine-subscales">Combine subscales into a total score</option><option value="average-sites">Average several body sites per person</option></optgroup><optgroup label="Effect sizes and ratios"><option value="means-smd">Means and SDs to Cohen’s d, Hedges’ g and r</option><option value="t-smd">t statistic to Cohen’s d, Hedges’ g and r</option><option value="or-smd">Odds ratio to SMD</option><option value="or-rr">Odds ratio to risk ratio</option><option value="hr-rr">Hazard ratio to risk ratio</option><option value="p-ci">Ratio and P value to confidence interval</option><option value="log-se">HR, RR or OR to log effect and SE</option></optgroup><optgroup label="Two-by-two counts"><option value="odds-ratio">Odds ratio from counts</option><option value="risk-ratio" selected>Risk ratio from counts</option><option value="risk-difference">Risk difference from counts</option></optgroup><optgroup label="Diagnostic accuracy"><option value="confusion">Rebuild TP, FN, TN and FP</option><option value="auc-se">Standard error of an AUC</option><option value="auc-point">Approximate AUC from one 2×2 table</option></optgroup><optgroup label="Pool studies"><option value="combine-arms">Combine arms of one study</option><option value="meta-analysis">Meta-analysis with forest plot</option></optgroup></select></div></div>
@@ -46,7 +46,7 @@
 <footer class="band">
   <div class="lock"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><svg class="word" role="img" aria-label="IMGResearchNav"><use href="#word"/></svg></div>
   <p>Evidence Bench is an independent educational project by IMGResearchNav. It is not affiliated with Cochrane or any software named here. Your numbers stay in your browser and are never uploaded.</p>
-  <nav aria-label="Footer"><a href="./#tools">All tools</a><a href="./#checks">How it’s checked</a><a href="https://github.com/imgresearchnav/evidence-bench">Source code</a></nav>
+  <nav aria-label="Footer"><a href="./#tools">All tools</a><a href="analysis.html">Review workspace</a><a href="./#checks">How it’s checked</a><a href="https://github.com/imgresearchnav/evidence-bench">Source code</a></nav>
 </footer>
 <div id="toast" role="status"></div>
 <script src="engine.js?v=2"></script>
