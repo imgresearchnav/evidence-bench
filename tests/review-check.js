@@ -1,11 +1,14 @@
 /* Compares review.js with numbers saved by Review Manager 5.4.1 itself.
    tests/ref-review.json holds our own test analyses (every data type, method,
    model, zero cells, subgroups, CI levels, swapped events) together with the
-   results RevMan calculated and stored for them. Run: node tests/review-check.js */
+   results RevMan calculated and stored for them. The last 11 analyses were written by the
+   site's "Save for RevMan" and opened in RevMan (awkward names, empty cells saved as 0,
+   a study entered twice, a study in two subgroups). Run: node tests/review-check.js
+   (or give another reference file: node tests/review-check.js other.json) */
 'use strict';
 const path = require('path');
 const R = require('../review.js');
-const ref = require('./ref-review.json');
+const ref = require(process.argv[2] ? require('path').resolve(process.argv[2]) : './ref-review.json');
 
 /* RevMan's P values come from an approximate chi-square/normal routine that agrees with
    exact values (engine.js, checked to 40 digits by tests/run.js) to about 6 significant
@@ -32,7 +35,9 @@ for (const { outcome: o, revman } of ref) {
     same(r.total.q, t.CHI2, `${tag} Chi²`);
     same(r.total.df, t.DF, `${tag} df`);
     if (t.DF > 0) same(r.total.pq, t.P_CHI2, `${tag} P Chi²`, PTOL);
-    same(r.total.i2, t.I2, `${tag} I²`);
+    /* one study: no heterogeneity (RevMan and this site show "Not applicable"); the I² RevMan
+       stores then comes from rounding (0 or 100), so it is not compared */
+    if (t.DF > 0) same(r.total.i2, t.I2, `${tag} I²`);
     same(r.total.tau2, t.TAU2, `${tag} Tau²`);
     same(r.total.z, t.Z, `${tag} Z`);
     same(r.total.p, t.P_Z, `${tag} P Z`, PTOL);
@@ -54,7 +59,7 @@ for (const { outcome: o, revman } of ref) {
       if (g.ESTIMABLE === 'YES') {
         same(mine.res.est, g.EFFECT_SIZE, `${gt} effect`);
         same(mine.res.ciLo, g.CI_START, `${gt} CI low`); same(mine.res.ciHi, g.CI_END, `${gt} CI high`);
-        same(mine.res.q, g.CHI2, `${gt} Chi²`); same(mine.res.i2, g.I2, `${gt} I²`); same(mine.res.tau2, g.TAU2, `${gt} Tau²`);
+        same(mine.res.q, g.CHI2, `${gt} Chi²`); if (g.DF > 0) same(mine.res.i2, g.I2, `${gt} I²`); same(mine.res.tau2, g.TAU2, `${gt} Tau²`);
         same(mine.res.z, g.Z, `${gt} Z`); same(mine.res.p, g.P_Z, `${gt} P`, PTOL);
         same(mine.weight, g.WEIGHT, `${gt} weight`);
       }
