@@ -80,5 +80,7 @@ label.check input,.inc input{width:18px;height:18px;min-height:0;padding:0;margi
 .lnk{border:0;background:none;padding:0;min-height:0;font:inherit;font-weight:600;color:var(--ink);text-align:left;white-space:normal;text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}.lnk:hover{color:var(--accent)}
 
 @media(max-width:900px){.wsgrid{grid-template-columns:minmax(0,1fr)}.tree{position:static;max-height:320px}}
-@media(max-width:640px){.wsbar .set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.wsbar .set button:last-child{grid-column:1/-1}}
+.wsnote{margin:-4px 0 20px;padding:16px 20px;border:1px solid var(--edge);border-left:4px solid var(--accent);border-radius:10px;background:var(--tint);color:var(--ink)}
+.wsnote p{margin:0 0 8px;font-size:15px;line-height:1.55}.wsnote button{margin-top:4px;min-height:40px;padding:8px 16px}
+@media(max-width:640px){.wsbar .set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}}
 @media print{.wsbar,.tree,.acts,.tools,.props,.cardhead,.sheet .x,.sheet .inc,.wtop .back{display:none!important}.wsgrid{display:block}.card{break-inside:avoid}}

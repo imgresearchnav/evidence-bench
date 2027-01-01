@@ -35,6 +35,8 @@ function autoScale(r) {
   for (let e = -3; e <= 3; e++) for (const k of [1, 2, 5]) { const v = k * Math.pow(10, e); if (v >= m) return v; }
   return 1000;
 }
+/* The scale a forest plot of this outcome uses: RevMan stores it with the outcome (SCALE) */
+function scaleUsed(o, r) { const log = R.isRatio(o); let S = scaleOf(o, log); if (!log && !(S > 0)) S = autoScale(r); return S; }
 function axis(o, r, gx0, gw) {
   const log = R.isRatio(o);
   let S = scaleOf(o, log); if (!log && !(S > 0)) S = autoScale(r);
@@ -264,7 +266,7 @@ function funnel(o, res) {
   return { svg, width: 600, height: H, points: pts.length };
 }
 
-const api = { forest, funnel, words, width, axis, sorted, columns };
+const api = { forest, funnel, words, width, axis, sorted, columns, scaleUsed };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.Figure = api;
 })(typeof window !== 'undefined' ? window : globalThis);

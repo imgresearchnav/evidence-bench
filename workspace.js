@@ -127,8 +127,14 @@ function prep(o) {
 }
 const hasData = (o, r) => NUM_KEYS.some(k => String(r[k] ?? '').trim() !== '');
 
+/* The review as rm5.js exportReview() takes it: checked cells, and each outcome with the
+   scale its forest plot uses, so RevMan draws the same axis. */
+function forRevMan(d) {
+  return { title: d.title, comparisons: d.comparisons.map(c => ({ name: c.name, outcomes: c.outcomes.map(o => { const p = prep(o); p.scale = F.scaleUsed(p, R.analyse(p)); return p; }) })) };
+}
+
 /* The parts without a page, for tests/workspace-check.js */
-const api = { tidy, prep, problem, parse, example, newOutcome, setType };
+const api = { tidy, prep, problem, parse, example, newOutcome, setType, forRevMan };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.Workspace = api;
 if (!ws) return;
@@ -167,12 +173,13 @@ function fixSel() {
 
 /* ---------- drawing ---------- */
 ws.innerHTML = `<div class="wsbar">
-  <div class="set"><button type="button" data-act="new">New review</button><button type="button" data-act="open">Open file</button><button type="button" data-act="save">Save file</button><button type="button" data-act="example">Load example</button><button type="button" data-act="undo" disabled>Undo</button></div>
-  <p class="tip">Saved in this browser as you go. Opens RevMan 5 files (.rm5) and files saved here (.json).</p>
+  <div class="set"><button type="button" data-act="new">New review</button><button type="button" data-act="open">Open file</button><button type="button" data-act="save">Save file</button><button type="button" data-act="rm5">Save for RevMan</button><button type="button" data-act="example">Load example</button><button type="button" data-act="undo" disabled>Undo</button></div>
+  <p class="tip">Saved in this browser as you go. Opens RevMan 5 files (.rm5) and files saved here (.json). Save for RevMan writes a .rm5 file that RevMan 5 opens.</p>
   <input type="file" id="wsfile" accept=".rm5,.json,application/json,text/xml" hidden>
 </div>
+<div class="wsnote" role="status" hidden></div>
 <div class="wsgrid"><nav class="tree" aria-label="Review outline"></nav><div class="pane" aria-live="off"></div></div>`;
-const treeEl = $('.tree'), pane = $('.pane');
+const treeEl = $('.tree'), pane = $('.pane'), noteEl = $('.wsnote');
 
 function keepFocus(fn) {
   const a = document.activeElement;
@@ -468,7 +475,7 @@ function openText(text, name) {
 function readFile(file) {
   if (!file) return;
   if (file.size > 30e6) return toast('That file is too large to open here.');
-  file.text().then(t => openText(t, file.name)).catch(e => toast(e && e.message && !/JSON/.test(e.message) ? e.message : 'That file could not be read. Choose a .rm5 file from RevMan 5 or a .json file saved here.'));
+  file.arrayBuffer().then(b => openText(M.decode(b), file.name)).catch(e => toast(e && e.message && !/JSON/.test(e.message) ? e.message : 'That file could not be read. Choose a .rm5 file from RevMan 5 or a .json file saved here.'));
 }
 function download(kind) {
   if (!fig) return toast('There is no figure to save yet.');
@@ -483,6 +490,24 @@ function download(kind) {
   };
   img.onerror = () => toast('This browser could not make a PNG. Save the SVG instead.');
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fig.svg);
+}
+function saveRevMan() {
+  let res;
+  try { res = M.exportReview(forRevMan(doc)); } catch (e) { return toast('The RevMan file could not be made: ' + (e && e.message || 'unknown error') + '.'); }
+  const name = `${slug(doc.title) || 'review'}.rm5`;
+  dl(name, new Blob([res.text], { type: 'application/xml' }));
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const said = `Saved ${name} with ${plural(res.studies, 'study').replace(/ys$/, 'ies')} and ${plural(res.outcomes, 'outcome')}. In RevMan 5, choose File, then Open.`;
+  const notes = [];
+  if (res.filledIn.length) {
+    const list = res.filledIn.slice(0, 8).map(x => `${x.where} ${x.study}`).join('; ');
+    notes.push(`RevMan has no empty cells, so empty or unusable cells were saved as 0 in ${plural(res.filledIn.length, 'study row')}. RevMan will analyse them with that 0, so fill them in before you use its results: ${esc(list)}${res.filledIn.length > 8 ? `, and ${res.filledIn.length - 8} more` : ''}.`);
+  }
+  if (res.renamed.length) notes.push(`RevMan study names hold at most 45 characters and no " &lt; or &gt;, so ${plural(res.renamed.length, 'name')} ${res.renamed.length === 1 ? 'was' : 'were'} shortened or tidied: ${esc(res.renamed.slice(0, 6).map(x => `${x.from} → ${x.to}`).join('; '))}${res.renamed.length > 6 ? `, and ${res.renamed.length - 6} more` : ''}.`);
+  if (res.unnamed) notes.push(`${plural(res.unnamed, 'row')} without a study name ${res.unnamed === 1 ? 'was' : 'were'} saved as “Unnamed study”.`);
+  if (!notes.length) { noteEl.hidden = true; return toast(said); }
+  noteEl.innerHTML = `<p><b>${esc(said)}</b></p>${notes.map(n => `<p>${n}</p>`).join('')}<button type="button" data-act="note-x">Close</button>`;
+  noteEl.hidden = false; noteEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 async function copySummary() {
   const t = $('.sumtab', pane); if (!t) return;
@@ -499,6 +524,8 @@ function act(a, v, el) {
     case 'new': push(); doc = { title: '', comparisons: [] }; sel = { c: -1, o: -1 }; draw(); toast('Started a new review. Undo brings the old one back.'); $('[data-f="title"]')?.focus(); break;
     case 'open': $('#wsfile').click(); break;
     case 'save': { const blob = new Blob([JSON.stringify({ format: 'evidence-bench-review', version: 1, doc }, null, 1)], { type: 'application/json' }); dl(`${slug(doc.title) || 'review'}.json`, blob); toast('Saved. Open the file here later to carry on.'); break; }
+    case 'rm5': saveRevMan(); break;
+    case 'note-x': noteEl.hidden = true; break;
     case 'example': push(); doc = example(); sel = { c: 0, o: 0 }; draw(); toast('Loaded the BCG vaccine example. Undo brings your review back.'); break;
     case 'undo': doUndo(); break;
     case 'add-cmp': push(); doc.comparisons.push({ id: uid(), name: '', outcomes: [] }); sel = { c: doc.comparisons.length - 1, o: -1 }; draw(); $('[data-f="cname"]')?.focus(); break;

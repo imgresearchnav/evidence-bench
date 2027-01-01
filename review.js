@@ -153,6 +153,15 @@ function tau2DL(s, q) {
   return s.length > 1 && den > 0 ? Math.max(0, (q - (s.length - 1)) / den) : 0;
 }
 
+/* RevMan counts studies, not rows: a study entered on two rows (say, two arms of one trial)
+   counts once. Names are compared as the .rm5 export matches them (spacing and case aside);
+   rows without a name count one each. */
+function countStudies(rows) {
+  const seen = new Set(); let blank = 0;
+  for (const x of rows) { if (!x.included) continue; const k = String(x.name ?? '').replace(/\s+/g, ' ').trim().toLowerCase(); if (k) seen.add(k); else blank++; }
+  return seen.size + blank;
+}
+
 /* Pool the estimable studies in s; tau2Weights lets a caller weight by an outer tau². */
 function pool(s, o, ci) {
   if (!s.length) return null;
@@ -206,7 +215,7 @@ function analyse(o) {
     if (p && mode === 'SUB') { const W = sum(p.w); s.forEach((x, i) => { x.weight = 100 * p.w[i] / W; }); }
     const rows = g.rows;
     const sumOf = key => sum(rows.filter(x => x.included).map(x => Number.isFinite(x[key]) ? x[key] : 0));
-    return { ...g, res: p, weight: !p ? 0 : mode === 'SUB' ? 100 : sum(s.map(x => x.weight || 0)), studies: rows.filter(x => x.included).length,
+    return { ...g, res: p, weight: !p ? 0 : mode === 'SUB' ? 100 : sum(s.map(x => x.weight || 0)), studies: countStudies(rows),
       events1: sumOf('events1'), events2: sumOf('events2'), total1: sumOf('total1'), total2: sumOf('total2') };
   });
   /* Subtotals only, random effects: RevMan's (hidden) overall figure weights each study by its
@@ -233,7 +242,7 @@ function analyse(o) {
   const sumAll = key => sum(sub.map(g => g[key]));
   return {
     ratio, label: describe(o), ciStudy: ciS, ciTotal: ciT, totals: mode,
-    groups: sub, total: shown(total), test, studies: sum(sub.filter(g => g.include).map(g => g.studies)),
+    groups: sub, total: shown(total), test, studies: countStudies(sub.filter(g => g.include).flatMap(g => g.rows)),
     events1: sumAll('events1'), events2: sumAll('events2'), total1: sumAll('total1'), total2: sumAll('total2'),
   };
 }
